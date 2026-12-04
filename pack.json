@@ -1,0 +1,14 @@
+{
+  "format": "sculptforge-pack",
+  "formatVersion": 1,
+  "id": "knurl-cutter",
+  "name": "Knurl Cutter",
+  "version": "0.2.1",
+  "author": "Knurl Cutter contributors",
+  "license": "MIT",
+  "description": "Knurl Cutter plugin: real knurling geometry for resin prints, sized in mm.",
+  "minAppVersion": "0.15.0",
+  "contents": [
+    {"type": "plugin", "path": "plugins/Knurl Cutter.sfplugin"}
+  ]
+}

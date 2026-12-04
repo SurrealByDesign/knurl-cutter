@@ -1,0 +1,60 @@
+# Knurl Cutter in the real SculptForge panel (UI test; run headless, settings isolated):
+#   sculptforge.exe --ui-test tests\knurl_panel.sfui --ui-out <folder for screenshots>
+# Installs the built pack through the review screen, opens the plugin from Tool > Reshape, refuses without a mask,
+# takes a typed Pitch, adds the cutter for a masked 20 mm band of a 12 mm test grip, subtracts it, checks the mesh.
+run new_sphere subdivisions=1
+run pack_install path="$SCRIPT_DIR/../build/Knurl Cutter.sfpack"
+expect_value pack_review_open == 1
+wait_idle 30
+expect_text Knurl Cutter
+expect_text Permissions: none
+shot 01_pack_review
+click "Install##packreview"
+expect_value plugins_installed == 1
+
+# The test grip (12 mm, 40 mm long, axis Y), alone in the scene.
+run part_append path="$SCRIPT_DIR/data/handle_12mm.stl" unit=mm name=Handle
+run part_delete index=0
+run mask_clear
+
+# Tool > Reshape lists it; its window shows the settings from the manifest.
+key esc
+click "Reshape##tool.deformation"
+wait_idle 30
+expect_text Plugins
+click "###plugin.knurl-cutter.knurl-cutter"
+expect_value plugin_window_open == 1
+wait_idle 30
+expect_text Pitch (mm)
+expect_text Depth (mm)
+expect_text Roundness limit (x Depth)
+shot 02_plugin_window_defaults
+
+# No mask: refused with the plugin's own message, nothing added.
+click "Add Part##plugin"
+wait_value plugin_running == 0 20
+expect_status mask the grip band first
+shot 03_refused_no_mask
+
+# Type a Pitch of 0.5 mm into the slider, as a person would (double-click, type, Enter).
+double_click "Pitch (mm)##pp.pitch_mm"
+type_here 0.5
+key enter
+wait_idle 30
+shot 04_pitch_typed
+
+# Mask the middle 20 mm of the grip and add the cutter. With Pitch 0.5 on the 12 mm grip (peaks at 5.99 mm) the
+# plugin makes 75 grooves round (150 columns) and 46 rows over 19.8 mm: 150 x 47 + 300 = 7,350 vertices.
+run mask_rect x0=-1 x1=1 y0=-0.2 y1=0.2 view_proj="20 0 0 0 0 20 0 0 0 0 1 0 0 0 0.5 1" front_faces_only=false visible_only=false
+click "Add Part##plugin"
+wait_value plugin_running == 0 30
+expect_status added a Part (7350 vertices
+wait_idle 30
+shot 05_cutter_added
+
+# Subtract with the exact Boolean and check.
+run boolean_parts op=subtract a=Handle b="Knurl Cutter"
+run mesh_check
+expect_status No problems found
+run export_stl path="$SCRIPT_DIR/../build/ui_test_result.stl" only_active=true z_up=false
+shot 06_after_subtract
