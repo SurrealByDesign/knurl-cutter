@@ -6,7 +6,8 @@ can subtract with the exact Boolean.
 
 - Plugin ABI 1 (unchanged since SculptForge 0.15.0). Tested in SculptForge 0.15.4.
 - WebAssembly, no imports, and it asks for **no permissions** (the pack review screen shows "Permissions: none").
-- MIT licence (see `LICENSE`).
+- MIT licence (see `LICENSE`). `src/sculptforge_plugin.h` is SculptForge's plugin ABI header, which SculptForge
+  releases under CC0-1.0.
 
 ## Install
 
